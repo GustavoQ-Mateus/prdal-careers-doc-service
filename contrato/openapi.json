@@ -25,6 +25,36 @@
         }
       }
     },
+    "/ready": {
+      "get": {
+        "tags": [
+          "doc-service"
+        ],
+        "operationId": "ready",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProntidaoResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProntidaoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/render/docx": {
       "post": {
         "tags": [
@@ -182,6 +212,21 @@
         }
       },
       "HealthResponse": {
+        "required": [
+          "service",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ProntidaoResponse": {
         "required": [
           "service",
           "status"
