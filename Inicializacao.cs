@@ -6,6 +6,8 @@ public class Inicializacao
     {
         servicos.AddRouting();
         servicos.AddSingleton<Prontidao>();
+        servicos.AddSingleton<EmissorSinais>();
+        servicos.AddLogging(registro => registro.AddJsonConsole(opcoes => opcoes.IncludeScopes = true));
         servicos.AddEndpointsApiExplorer();
         servicos.AddOpenApi("v1", Contrato.Configurar);
     }
@@ -17,6 +19,7 @@ public class Inicializacao
     public static void Configurar(IApplicationBuilder app, IConfiguration config)
     {
         ServicoAutenticado.ExigirTokenNoBoot(config);
+        app.UseCorrelacao();
         app.UseServicoAutenticado(config);
         var limites = new LimitesRenderizacao(config);
         app.UseLimiteDeCorpo(limites);
