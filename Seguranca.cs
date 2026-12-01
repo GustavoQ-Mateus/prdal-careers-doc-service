@@ -9,7 +9,7 @@ static class ServicoAutenticado
 {
     public const string Header = "X-Prdal-Servico";
     public const int TamanhoMinimoToken = 32;
-    static readonly HashSet<string> RotasPublicas = new(StringComparer.OrdinalIgnoreCase) { "/health" };
+    static readonly HashSet<string> RotasPublicas = new(StringComparer.OrdinalIgnoreCase) { "/health", "/ready" };
 
     public static bool EmDesenvolvimento(IConfiguration config) =>
         string.Equals(config["PRDAL_AMBIENTE"]?.Trim(), "desenvolvimento", StringComparison.OrdinalIgnoreCase);
