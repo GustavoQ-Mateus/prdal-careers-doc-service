@@ -5,6 +5,7 @@ public class Inicializacao
     public static void ConfigurarServicos(IServiceCollection servicos)
     {
         servicos.AddRouting();
+        servicos.AddSingleton<Prontidao>();
         servicos.AddEndpointsApiExplorer();
         servicos.AddOpenApi("v1", Contrato.Configurar);
     }
@@ -19,6 +20,7 @@ public class Inicializacao
         app.UseServicoAutenticado(config);
         var limites = new LimitesRenderizacao(config);
         app.UseLimiteDeCorpo(limites);
+        app.ApplicationServices.GetRequiredService<Prontidao>();
         app.UseRouting();
         app.UseEndpoints(rotas =>
         {
@@ -33,6 +35,9 @@ static class Rotas
     public static void Mapear(IEndpointRouteBuilder rotas, LimitesRenderizacao limites)
     {
         rotas.MapGet("/health", () => new HealthResponse("doc-service", "ok")).WithName("health");
+        rotas.MapGet("/ready", (Prontidao prontidao) => prontidao.Responder())
+            .WithName("ready")
+            .Produces<ProntidaoResponse>(200).Produces<ProntidaoResponse>(503);
         rotas.MapPost("/render/docx", (RenderRequest req) =>
             limites.MarkdownExcede(req.Markdown)
                 ? Task.FromResult(limites.CorpoGrande())

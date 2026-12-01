@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DocService.Tests;
 
@@ -60,6 +61,18 @@ public class ServicoAutenticadoTests
     {
         using var fabrica = Fabrica("producao", Token);
         var resposta = await fabrica.CreateClient().GetAsync("/health");
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+    }
+
+    [Fact]
+    public async Task ReadyPublicoFicaProntoDepoisDoAquecimento()
+    {
+        using var fabrica = Fabrica("producao", Token);
+        var cliente = fabrica.CreateClient();
+        await fabrica.Services.GetRequiredService<Prontidao>().Aguardar();
+
+        var resposta = await cliente.GetAsync("/ready");
+
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
     }
 
